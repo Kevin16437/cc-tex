@@ -1,0 +1,6 @@
+node_modules/
+build/
+*.o
+/cctex
+.DS_Store
+*.tar.gz
