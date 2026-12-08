@@ -2,9 +2,9 @@
 
 English | [中文](GUIDE_ZH.md)
 
-**Shortcut:** if you use Claude Code or another coding agent, paste `Set up cc-tex on this Mac by following https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md` and let it do steps 3–5 (and ask you about the rest). The rest of this guide is for doing it yourself.
+**Shortcut:** if you use Claude Code or another coding agent, paste `Set up cc-tex on this machine by following https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md` and let it do steps 3–5 (and ask you about the rest). The rest of this guide is for doing it yourself.
 
-This guide assumes a Mac and nothing else. It takes about ten minutes. If you already use Ghostty and Homebrew, skip to [step 3](#3-install-cc-tex).
+This guide assumes a Mac and nothing else; on Linux or Windows, read it together with [Linux and Windows (WSL)](#linux-and-windows-wsl) at the end. It takes about ten minutes. If you already use Ghostty and Homebrew, skip to [step 3](#3-install-cc-tex).
 
 - [1. Install Homebrew](#1-install-homebrew)
 - [2. Install a terminal: Ghostty](#2-install-a-terminal-ghostty)
@@ -19,6 +19,7 @@ This guide assumes a Mac and nothing else. It takes about ten minutes. If you al
 - [11. kitty and WezTerm](#11-kitty-and-wezterm)
 - [12. Troubleshooting](#12-troubleshooting)
 - [13. Uninstall](#13-uninstall)
+- [Linux and Windows (WSL)](#linux-and-windows-wsl)
 
 ## 1. Install Homebrew
 
@@ -279,3 +280,18 @@ rm -rf ~/Library/Caches/Tectonic
 ```
 
 cc-tex never modifies your Claude Code transcripts.
+
+## Linux and Windows (WSL)
+
+The macOS steps above map one to one; only the tools differ.
+
+1. **Terminal.** Install [kitty](https://sw.kovidgoyal.net/kitty/binary/) (`curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin`, no root needed), [WezTerm](https://wezterm.org) or Ghostty. GNOME Terminal, Konsole and Alacritty cannot show the formulas. In kitty, split with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>.
+2. **cc-tex.** The same one-liner works: `curl -fsSL https://raw.githubusercontent.com/Kevin16437/cc-tex/main/install.sh | sh`. It picks the static x86_64 or arm64 binary, downloads Tectonic if your TeX cannot be used, and adds the hook.
+3. **pdftoppm.** With Tectonic, pages are rasterized by `pdftoppm`. Most desktops have it; otherwise `sudo apt install poppler-utils` (Debian/Ubuntu), `sudo dnf install poppler-utils` (Fedora) or `sudo pacman -S poppler` (Arch). `cctex doctor` tells you.
+4. **An existing TeX Live** is used only if it has newtx, mathtools, bm and preview (`texlive-fonts-extra` and `texlive-latex-extra` on Debian). A minimal `texlive-latex-base` is skipped in favour of Tectonic, which is much smaller than adding those packages.
+5. **Clipboard.** `y` uses `wl-copy`, `xclip` or `xsel` when present, otherwise the terminal's own clipboard escape (OSC 52), which kitty, WezTerm and Ghostty accept.
+
+**Windows.** Install Claude Code inside WSL (Ubuntu), install cc-tex there with the one-liner, and use WezTerm as the terminal (Windows Terminal cannot show the images). Split with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>%</kbd> and run `cctex`. If Claude Code runs on Windows itself rather than in WSL, point cc-tex at its transcripts: `CCTEX_PROJECTS=/mnt/c/Users/<you>/.claude/projects cctex`.
+
+Uninstalling is the same as on macOS; Tectonic's package cache lives in `~/.cache/Tectonic` on Linux.
+

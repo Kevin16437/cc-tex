@@ -7,7 +7,7 @@
 **在终端分屏里,把 Claude Code 的公式排成真正的数学。**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-F2B84B.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](#环境要求)
+[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey.svg)](#环境要求)
 [![Release](https://img.shields.io/github/v/release/Kevin16437/cc-tex?color=4a4e66&label=release)](https://github.com/Kevin16437/cc-tex/releases)
 [![Stars](https://img.shields.io/github/stars/Kevin16437/cc-tex?style=flat&color=4a4e66)](https://github.com/Kevin16437/cc-tex/stargazers)
 
@@ -37,7 +37,7 @@ Claude Code 在终端里输出的公式是原样的 LaTeX:`$\frac{QK^\top}{\sqrt
 **交给你的 agent 来装。** 把下面这句粘贴给 Claude Code(或任何编程 agent):
 
 ```text
-按照 https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md 帮我在这台 Mac 上装好 cc-tex
+按照 https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md 帮我在这台电脑上装好 cc-tex
 ```
 
 它会先检查你已经有什么,只装缺的(Tectonic、cc-tex、hook),改 shell 配置前会先问你,最后用 `cctex doctor` 验证。具体步骤见 [docs/AGENT_SETUP.md](docs/AGENT_SETUP.md)。
@@ -58,9 +58,9 @@ curl -fsSL https://raw.githubusercontent.com/Kevin16437/cc-tex/main/install.sh |
 
 ## 环境要求
 
-- macOS(Apple Silicon 和 Intel 都行,发布的二进制是 universal 的)。
-- 支持 **Kitty 图形协议**的终端:[Ghostty](https://ghostty.org)(推荐)、kitty 或 WezTerm。不能在 tmux 里用。
-- 一个 TeX 引擎:已经有 `latex` + `dvipng`(装过 TeX Live / MacTeX / BasicTeX)就直接用,否则装 **Tectonic**。
+- macOS(Apple Silicon 和 Intel 都行,发布的二进制是 universal 的),或者 Linux(x86_64 / arm64,静态链接,任何发行版都能跑)。Windows 请在 WSL 里运行 Claude Code 和 cc-tex,终端用 WezTerm。
+- 支持 **Kitty 图形协议**的终端:[Ghostty](https://ghostty.org)(macOS 推荐)、[kitty](https://sw.kovidgoyal.net/kitty/) 或 [WezTerm](https://wezterm.org)。不能在 tmux 里用。GNOME Terminal、Konsole、Alacritty、macOS 自带终端、iTerm2、Windows Terminal 只能显示文字,看不到公式。
+- 一个 TeX 引擎:已经有带 newtx 和 preview 宏包的 `latex` + `dvipng`(完整的 TeX Live / MacTeX)就直接用,否则用 **Tectonic**,安装脚本会自动下载。Linux 上 Tectonic 的输出用 `pdftoppm` 转成图片(`poppler-utils` 包,大多数桌面系统自带)。
 - Claude Code,cc-tex 读取的就是它写的会话记录(`~/.claude/projects/*/*.jsonl`)。
 
 ## 安装
@@ -71,9 +71,9 @@ curl -fsSL https://raw.githubusercontent.com/Kevin16437/cc-tex/main/install.sh |
 curl -fsSL https://raw.githubusercontent.com/Kevin16437/cc-tex/main/install.sh | sh
 ```
 
-**下载发布包**:在 [Releases](https://github.com/Kevin16437/cc-tex/releases) 下载 `cctex-macos-universal.tar.gz`,解压后把 `cctex` 放进 `PATH` 里的任意目录。
+**下载发布包**:在 [Releases](https://github.com/Kevin16437/cc-tex/releases) 下载 `cctex-macos-universal.tar.gz`、`cctex-linux-x86_64.tar.gz` 或 `cctex-linux-aarch64.tar.gz`,解压后把 `cctex` 放进 `PATH` 里的任意目录。
 
-**从源码编译**(需要 Xcode 命令行工具):
+**从源码编译**(需要 C++17 编译器和 zlib:macOS 装 Xcode 命令行工具,Debian/Ubuntu 装 `build-essential zlib1g-dev`):
 
 ```sh
 git clone https://github.com/Kevin16437/cc-tex.git
@@ -211,7 +211,9 @@ cc-tex 只能排版 Claude 用 LaTeX 写出来的公式。在 `~/.claude/CLAUDE.
 <details>
 <summary><strong>支持 Linux / Windows 吗?</strong></summary>
 
-目前只支持 macOS。PDF 转 PNG 这一步用的是 CoreGraphics,移植到 Linux 需要换掉它。欢迎贡献。
+Linux 用法和 macOS 一样:安装脚本会自动选对应架构(x86_64 / arm64)的静态二进制;终端用 kitty、WezTerm 或 Ghostty;用 Tectonic 的话要有 `pdftoppm`。`y` 复制会依次尝试 `wl-copy`、`xclip`、`xsel`,都没有时通过终端(OSC 52)写入剪贴板。
+
+Windows 请在 WSL 里装 Claude Code,并在 WezTerm 分屏里运行 cc-tex;Windows Terminal 显示不了图片。如果 Claude Code 装在 Windows 本体上,用 `CCTEX_PROJECTS=/mnt/c/Users/<用户名>/.claude/projects cctex` 让 cc-tex 去读它的会话记录。
 </details>
 
 ## 参与贡献

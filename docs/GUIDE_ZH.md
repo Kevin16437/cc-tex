@@ -2,9 +2,9 @@
 
 [English](GUIDE.md) | 中文
 
-**省事的办法:** 如果你在用 Claude Code 或别的编程 agent,直接把这句话发给它:`按照 https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md 帮我在这台 Mac 上装好 cc-tex`。它会完成第 3–5 步,其余需要你同意的地方会先问你。下面的内容是给想自己动手的人看的。
+**省事的办法:** 如果你在用 Claude Code 或别的编程 agent,直接把这句话发给它:`按照 https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md 帮我在这台电脑上装好 cc-tex`。它会完成第 3–5 步,其余需要你同意的地方会先问你。下面的内容是给想自己动手的人看的。
 
-这篇教程假设你只有一台 Mac,别的什么都没装,大概十分钟能走完。已经在用 Ghostty 和 Homebrew 的话,直接跳到[第 3 步](#3-安装-cc-tex)。
+这篇教程假设你只有一台 Mac,别的什么都没装(Linux / Windows 用户请结合文末的 [Linux 和 Windows(WSL)](#linux-和-windowswsl) 一起看),大概十分钟能走完。已经在用 Ghostty 和 Homebrew 的话,直接跳到[第 3 步](#3-安装-cc-tex)。
 
 - [1. 安装 Homebrew](#1-安装-homebrew)
 - [2. 安装终端:Ghostty](#2-安装终端ghostty)
@@ -19,6 +19,7 @@
 - [11. kitty 和 WezTerm](#11-kitty-和-wezterm)
 - [12. 排错](#12-排错)
 - [13. 卸载](#13-卸载)
+- [Linux 和 Windows(WSL)](#linux-和-windowswsl)
 
 ## 1. 安装 Homebrew
 
@@ -279,3 +280,17 @@ rm -rf ~/Library/Caches/Tectonic
 ```
 
 cc-tex 从不修改你的 Claude Code 会话记录。
+
+## Linux 和 Windows(WSL)
+
+上面 macOS 的步骤在 Linux 上一一对应,只是工具不同。
+
+1. **终端。** 装 [kitty](https://sw.kovidgoyal.net/kitty/binary/)(`curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin`,不需要 root)、[WezTerm](https://wezterm.org) 或 Ghostty。GNOME Terminal、Konsole、Alacritty 显示不了公式。kitty 里分屏是 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>。
+2. **cc-tex。** 用同一行命令安装:`curl -fsSL https://raw.githubusercontent.com/Kevin16437/cc-tex/main/install.sh | sh`。脚本会选 x86_64 或 arm64 的静态二进制;现有 TeX 用不了时下载 Tectonic;再接好 hook。
+3. **pdftoppm。** 用 Tectonic 时,页面由 `pdftoppm` 转成图片。大多数桌面系统自带;没有的话:`sudo apt install poppler-utils`(Debian/Ubuntu)、`sudo dnf install poppler-utils`(Fedora)、`sudo pacman -S poppler`(Arch)。`cctex doctor` 会提示。
+4. **已有的 TeX Live** 只有带 newtx、mathtools、bm、preview 时才会用(Debian 上分别在 `texlive-fonts-extra`、`texlive-latex-extra` 里)。只装了 `texlive-latex-base` 的话会改用 Tectonic,比补装这些包小得多。
+5. **剪贴板。** `y` 会依次尝试 `wl-copy`、`xclip`、`xsel`;都没有时通过终端自己的剪贴板转义序列(OSC 52)写入,kitty、WezTerm、Ghostty 都支持。
+
+**Windows。** 在 WSL(Ubuntu)里装 Claude Code,用同一行命令在 WSL 里装 cc-tex,终端用 WezTerm(Windows Terminal 显示不了图片)。用 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>%</kbd> 分屏后运行 `cctex`。如果 Claude Code 装在 Windows 本体而不是 WSL 里,让 cc-tex 去读它的会话记录:`CCTEX_PROJECTS=/mnt/c/Users/<用户名>/.claude/projects cctex`。
+
+卸载和 macOS 一样;Linux 上 Tectonic 的宏包缓存在 `~/.cache/Tectonic`。

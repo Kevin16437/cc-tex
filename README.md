@@ -7,7 +7,7 @@
 **A featherweight side pane that typesets Claude Code's math in your terminal.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-F2B84B.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](#requirements)
+[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey.svg)](#requirements)
 [![Release](https://img.shields.io/github/v/release/Kevin16437/cc-tex?color=4a4e66&label=release)](https://github.com/Kevin16437/cc-tex/releases)
 [![Stars](https://img.shields.io/github/stars/Kevin16437/cc-tex?style=flat&color=4a4e66)](https://github.com/Kevin16437/cc-tex/stargazers)
 
@@ -37,7 +37,7 @@ Claude Code prints math as raw LaTeX: `$\frac{QK^\top}{\sqrt{d_k}}$`, `\begin{al
 **Let your agent do it.** Paste this into Claude Code (or any coding agent):
 
 ```text
-Set up cc-tex on this Mac by following https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md
+Set up cc-tex on this machine by following https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md
 ```
 
 It checks what you already have, installs only what is missing (Tectonic, cc-tex, the hook), asks before touching your shell config, and verifies with `cctex doctor`. The instructions are in [docs/AGENT_SETUP.md](docs/AGENT_SETUP.md).
@@ -58,9 +58,9 @@ New to all of this? The step-by-step [Guide](docs/GUIDE.md) walks through everyt
 
 ## Requirements
 
-- macOS (Apple Silicon or Intel; the release binary is universal).
-- A terminal that speaks the **Kitty graphics protocol**: [Ghostty](https://ghostty.org) (recommended), kitty, or WezTerm. Not inside tmux.
-- A TeX engine: either `latex` + `dvipng` (if you already have TeX Live / MacTeX / BasicTeX), or **Tectonic**.
+- macOS (Apple Silicon or Intel; the release binary is universal), or Linux (x86_64 or arm64; static binaries, any distribution). Windows: run Claude Code and cc-tex inside WSL, with WezTerm as the terminal.
+- A terminal that speaks the **Kitty graphics protocol**: [Ghostty](https://ghostty.org) (recommended on macOS), [kitty](https://sw.kovidgoyal.net/kitty/), or [WezTerm](https://wezterm.org). Not inside tmux. GNOME Terminal, Konsole, Alacritty, Terminal.app, iTerm2 and Windows Terminal show text but no formulas.
+- A TeX engine: either `latex` + `dvipng` with the newtx and preview packages (a full TeX Live / MacTeX), or **Tectonic**, which the installer fetches for you. On Linux, Tectonic's output is rasterized with `pdftoppm` (package `poppler-utils`, preinstalled on most desktops).
 - Claude Code, which writes the transcripts cc-tex reads (`~/.claude/projects/*/*.jsonl`).
 
 ## Install
@@ -71,9 +71,9 @@ New to all of this? The step-by-step [Guide](docs/GUIDE.md) walks through everyt
 curl -fsSL https://raw.githubusercontent.com/Kevin16437/cc-tex/main/install.sh | sh
 ```
 
-**Release tarball:** download `cctex-macos-universal.tar.gz` from [Releases](https://github.com/Kevin16437/cc-tex/releases), extract, and put `cctex` somewhere on your `PATH`.
+**Release tarball:** download `cctex-macos-universal.tar.gz`, `cctex-linux-x86_64.tar.gz` or `cctex-linux-aarch64.tar.gz` from [Releases](https://github.com/Kevin16437/cc-tex/releases), extract, and put `cctex` somewhere on your `PATH`.
 
-**From source** (needs the Xcode command line tools):
+**From source** (needs a C++17 compiler and zlib: the Xcode command line tools on macOS, `build-essential zlib1g-dev` on Debian/Ubuntu):
 
 ```sh
 git clone https://github.com/Kevin16437/cc-tex.git
@@ -211,7 +211,9 @@ Yes. By default it follows the session that replied most recently and marks othe
 <details>
 <summary><strong>Linux? Windows?</strong></summary>
 
-macOS only for now. The PDF to PNG step uses CoreGraphics; a Linux port would need a replacement for it. Contributions are welcome.
+Linux works the same way: the installer picks the right static binary (x86_64 or arm64), use kitty, WezTerm or Ghostty, and make sure `pdftoppm` is installed if you use Tectonic. `y` copies through `wl-copy`, `xclip` or `xsel`, or through the terminal (OSC 52) if none is installed.
+
+On Windows, install Claude Code inside WSL and run cc-tex there in a WezTerm split; Windows Terminal cannot show the images. If Claude Code runs on Windows itself, point cc-tex at its transcripts with `CCTEX_PROJECTS=/mnt/c/Users/<you>/.claude/projects cctex`.
 </details>
 
 ## Contributing

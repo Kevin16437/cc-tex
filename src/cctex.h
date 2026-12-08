@@ -6,7 +6,7 @@
 #include <sys/types.h>
 #include <vector>
 
-#define CCTEX_VERSION "0.1.0"
+#define CCTEX_VERSION "0.2.0"
 
 typedef std::string str;
 typedef std::string_view sv;

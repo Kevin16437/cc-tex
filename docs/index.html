@@ -167,7 +167,7 @@ footer p{margin:0 0 6px;max-width:640px}
     <p class="agent" data-en>Or let your coding agent set it up: paste this into Claude Code.</p>
     <p class="agent" data-zh>或者交给你的编程 agent:把这句话发给 Claude Code。</p>
     <div class="install">
-      <span class="p">›</span><code id="agent-en" data-en>Set up cc-tex on this Mac by following https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md</code><code id="agent-zh" data-zh>按照 https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md 帮我在这台 Mac 上装好 cc-tex</code>
+      <span class="p">›</span><code id="agent-en" data-en>Set up cc-tex on this machine by following https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md</code><code id="agent-zh" data-zh>按照 https://raw.githubusercontent.com/Kevin16437/cc-tex/main/docs/AGENT_SETUP.md 帮我在这台电脑上装好 cc-tex</code>
       <button class="copy" type="button" data-copy="agent-en" data-en>Copy</button><button class="copy" type="button" data-copy="agent-zh" data-zh>复制</button>
     </div>
     <div class="btns">
@@ -178,8 +178,8 @@ footer p{margin:0 0 6px;max-width:640px}
       <a class="btn" href="https://github.com/Kevin16437/cc-tex/blob/main/docs/GUIDE.md" data-en>Step-by-step guide</a>
       <a class="btn" href="https://github.com/Kevin16437/cc-tex/blob/main/docs/GUIDE_ZH.md" data-zh>使用教程</a>
     </div>
-    <p class="note" data-en>macOS · Apple Silicon &amp; Intel · v0.1.0 · MIT · no MacTeX needed</p>
-    <p class="note" data-zh>macOS · Apple Silicon 与 Intel · v0.1.0 · MIT · 不需要 MacTeX</p>
+    <p class="note" data-en>macOS &amp; Linux · x86_64 &amp; arm64 · v0.2.0 · MIT · no MacTeX needed</p>
+    <p class="note" data-zh>macOS 与 Linux · x86_64 与 arm64 · v0.2.0 · MIT · 不需要 MacTeX</p>
 
     <div class="media" id="media">
       <video id="demo" src="assets/demo.mp4" poster="assets/demo-poster.jpg" controls muted playsinline loop preload="metadata"></video>
@@ -342,8 +342,8 @@ $$…$$ or align for display); a side pane renders them.</pre>
     </details>
     <details>
       <summary><span data-en>Linux or Windows?</span><span data-zh>支持 Linux / Windows 吗?</span></summary>
-      <p data-en>macOS only for now; the PDF to PNG step uses CoreGraphics. Contributions are welcome.</p>
-      <p data-zh>目前只支持 macOS,PDF 转 PNG 用的是 CoreGraphics。欢迎贡献。</p>
+      <p data-en>Linux: yes, same installer (static x86_64 and arm64 binaries); use kitty, WezTerm or Ghostty, and have <code>pdftoppm</code> for Tectonic. Windows: run Claude Code and cc-tex inside WSL with WezTerm; Windows Terminal can't show the images.</p>
+      <p data-zh>Linux 支持,安装脚本相同(x86_64 / arm64 静态二进制);终端用 kitty、WezTerm 或 Ghostty,用 Tectonic 需要 <code>pdftoppm</code>。Windows 请在 WSL 里运行 Claude Code 和 cc-tex,终端用 WezTerm;Windows Terminal 显示不了图片。</p>
     </details>
   </div>
 </section>

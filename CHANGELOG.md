@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-09
+
+### Added
+
+- Linux support: static x86_64 and arm64 binaries (musl, any distribution), built in CI. Tectonic output is rasterized with `pdftoppm` on Linux.
+- `install.sh` detects macOS / Linux and the CPU, and falls back to `wget` when `curl` is missing.
+- `y` copies through `wl-copy`, `xclip` or `xsel` on Linux, otherwise through the terminal (OSC 52).
+- Windows via WSL is documented (WezTerm as the terminal).
+
+### Changed
+
+- An existing `latex` is used only if it has the packages the preamble needs (newtx, mathtools, bm, preview); otherwise Tectonic is preferred. The check is cached, so it costs nothing after the first run.
+- `install.sh` downloads the official single-file Tectonic build instead of `brew install tectonic` (Homebrew's build brings a few hundred MB of libraries).
+- SHA-1 for cache keys is now built in (same keys as before, existing caches stay valid).
+
 ## [0.1.0] - 2026-12-08
 
 First public release.
