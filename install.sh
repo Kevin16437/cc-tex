@@ -86,9 +86,10 @@ fi
 echo
 "$BIN/cctex" doctor || true
 echo
+case "${SHELL##*/}" in bash) rc="~/.bashrc" ;; fish) rc="~/.config/fish/config.fish" ;; *) rc="~/.zshrc" ;; esac
 case ":$PATH:" in
   *":$BIN:"*) ;;
-  *) echo "note: $BIN is not on your PATH; add this to ~/.zshrc:  export PATH=\"$BIN:\$PATH\"" ;;
+  *) echo "note: $BIN is not on your PATH; add this to $rc:  export PATH=\"$BIN:\$PATH\"" ;;
 esac
 echo "done. In a Ghostty / kitty / WezTerm split next to Claude Code, run: cctex"
-echo "tip: a short alias saves typing; add to ~/.zshrc:  alias t=cctex"
+echo "tip: a short alias saves typing; add to $rc:  alias t=cctex"
