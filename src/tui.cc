@@ -233,6 +233,30 @@ namespace {
 enum { K_ESC = 27, K_UP = 0x200000, K_DOWN, K_RIGHT, K_LEFT, K_PGUP, K_PGDN, K_HOME, K_END };
 enum { DOC, LIST, HELP };
 
+// Clipboard: pbcopy on macOS; on Linux wl-copy / xclip / xsel, else OSC 52 through the terminal.
+static bool copy_text(const str& text) {
+#ifdef __APPLE__
+    return run({"/usr/bin/pbcopy"}, "", nullptr, text, 5) == 0;
+#else
+    if (getenv("WAYLAND_DISPLAY") && run({"wl-copy"}, "", nullptr, text, 5) == 0) return true;
+    if (getenv("DISPLAY") && (run({"xclip", "-selection", "clipboard"}, "", nullptr, text, 5) == 0 ||
+                              run({"xsel", "-b", "-i"}, "", nullptr, text, 5) == 0)) return true;
+    static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    str o = "\033]52;c;";
+    for (size_t i = 0; i < text.size(); i += 3) {
+        unsigned v = (unsigned char)text[i] << 16;
+        if (i + 1 < text.size()) v |= (unsigned char)text[i + 1] << 8;
+        if (i + 2 < text.size()) v |= (unsigned char)text[i + 2];
+        o += b64[v >> 18 & 63];
+        o += b64[v >> 12 & 63];
+        o += i + 1 < text.size() ? b64[v >> 6 & 63] : '=';
+        o += i + 2 < text.size() ? b64[v & 63] : '=';
+    }
+    o += "\a";
+    return write(STDOUT_FILENO, o.data(), o.size()) == (ssize_t)o.size();
+#endif
+}
+
 struct Pager {
     Transcript tr;
     str title, session;
@@ -574,7 +598,7 @@ struct Pager {
             case 'y':
                 if (!turns.empty()) {
                     int ti = turn_at(top);
-                    bool ok = run({"/usr/bin/pbcopy"}, "", nullptr, turns[(size_t)ti]->reply(), 5) == 0;
+                    bool ok = copy_text(turns[(size_t)ti]->reply());
                     notice = ok ? T("copied turn ", "已复制第 ") : T("copy failed, turn ", "复制失败,第 ");
                     append_int(notice, ti + 1);
                     notice += T("", " 轮");

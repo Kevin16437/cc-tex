@@ -183,8 +183,18 @@ static int doctor() {
     if (g_engine == ENGINE_LATEX) printf("engine:   latex + dvipng (%s): ok\n", l.c_str());
     else if (g_engine == ENGINE_TECTONIC) printf("engine:   tectonic (%s): ok\n", t.c_str());
     else if (forced && !strcmp(forced, "none")) puts("engine:   turned off by CCTEX_ENGINE=none: unset it to typeset formulas");
-    else if (forced && *forced && strcmp(forced, "auto")) printf("engine:   CCTEX_ENGINE=%s but it was not found: unset it, or brew install tectonic\n", forced);
-    else puts("engine:   none found: brew install tectonic");
+    else if (forced && *forced && strcmp(forced, "auto")) printf("engine:   CCTEX_ENGINE=%s but it was not found: unset it, or rerun install.sh\n", forced);
+    else if (!g_latex_missing.empty()) printf("engine:   latex lacks %s and no Tectonic: rerun install.sh (downloads Tectonic)\n", g_latex_missing.c_str());
+    else puts("engine:   none found: rerun install.sh (downloads Tectonic, no MacTeX needed)");
+    if (!g_latex_missing.empty() && g_engine == ENGINE_TECTONIC)
+        printf("          (latex found but lacks %s, so Tectonic is used)\n", g_latex_missing.c_str());
+#ifndef __APPLE__
+    if (g_engine == ENGINE_TECTONIC) {
+        str p = which("pdftoppm", nullptr);
+        if (p.empty()) puts("pdftoppm: not found, Tectonic output cannot be rasterized: install poppler-utils (apt) / poppler (dnf, pacman)");
+        else printf("pdftoppm: %s: ok\n", p.c_str());
+    }
+#endif
     auto set = [](const char* k) { return getenv(k) && *getenv(k); };
     bool kitty = strstr(term, "kitty") || strstr(term, "ghostty") || !strcasecmp(prog, "ghostty") || !strcmp(prog, "WezTerm") ||
                  set("KITTY_WINDOW_ID") || set("GHOSTTY_RESOURCES_DIR") || set("WEZTERM_PANE");

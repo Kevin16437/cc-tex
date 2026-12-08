@@ -107,6 +107,12 @@ enum { ENGINE_NONE, ENGINE_LATEX, ENGINE_TECTONIC };
 extern int g_engine, g_dpi;
 extern double g_scale;
 extern str g_fg;                        // "rrggbb"
+#ifdef __APPLE__
+#define ST_MTIME(st) (st).st_mtimespec.tv_sec + (st).st_mtimespec.tv_nsec / 1e9
+#else
+#define ST_MTIME(st) (st).st_mtim.tv_sec + (st).st_mtim.tv_nsec / 1e9
+#endif
+extern str g_latex_missing;
 void engine_init();                     // pick the engine (CCTEX_ENGINE) and colour/scale from env
 const char* engine_name(int e);
 str engine_path(int e);                 // main executable of an engine, "" if absent

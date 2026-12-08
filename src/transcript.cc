@@ -136,7 +136,7 @@ static std::vector<SessInfo*>& info_cache() {
 const SessInfo& session_info(const str& path) {
     struct stat st;
     if (stat(path.c_str(), &st) != 0) memset(&st, 0, sizeof st);
-    double mtime = (double)st.st_mtimespec.tv_sec + st.st_mtimespec.tv_nsec / 1e9;
+    double mtime = (double)(ST_MTIME(st));
     SessInfo* slot = nullptr;
     for (SessInfo* s : info_cache())
         if (s->path == path) {
@@ -235,7 +235,7 @@ static void list_transcripts(std::vector<std::pair<double, str>>* out, sv prefix
             if (n < 7 || strcmp(e->d_name + n - 6, ".jsonl") != 0 || !starts(e->d_name, prefix)) continue;
             struct stat st;
             if (fstatat(dirfd(d), e->d_name, &st, 0) != 0) continue;
-            out->emplace_back((double)st.st_mtimespec.tv_sec + st.st_mtimespec.tv_nsec / 1e9, dir + "/" + e->d_name);
+            out->emplace_back((double)(ST_MTIME(st)), dir + "/" + e->d_name);
         }
         closedir(d);
         return true;

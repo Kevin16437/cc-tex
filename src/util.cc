@@ -1,7 +1,6 @@
 // util.cc: paths, files, UTF-8 / display width, SHA-1 key, subprocesses, minimal JSON.
 #include "cctex.h"
 
-#include <CommonCrypto/CommonDigest.h>
 #include <cerrno>
 #include <csignal>
 #include <cstdio>
@@ -9,7 +8,9 @@
 #include <cstring>
 #include <dirent.h>
 #include <fcntl.h>
+#ifdef __APPLE__
 #include <mach-o/dyld.h>
+#endif
 #include <poll.h>
 #include <spawn.h>
 #include <sys/stat.h>
@@ -193,15 +194,35 @@ void append_int(str& s, long v) {
     s.append(b, (size_t)snprintf(b, sizeof b, "%ld", v));
 }
 
+// Plain SHA-1 (only the first 8 bytes are used, as a cache key); same digest as CommonCrypto's.
 uint64_t sha1_key(sv data) {
-    unsigned char d[CC_SHA1_DIGEST_LENGTH];
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-    CC_SHA1(data.data(), (CC_LONG)data.size(), d);
-#pragma clang diagnostic pop
-    uint64_t k = 0;
-    for (int i = 0; i < 8; i++) k = k << 8 | d[i];
-    return k;
+    uint32_t h[5] = {0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0};
+    auto rol = [](uint32_t x, int n) { return x << n | x >> (32 - n); };
+    uint64_t bits = (uint64_t)data.size() * 8;
+    size_t total = (data.size() + 9 + 63) / 64 * 64;
+    unsigned char blk[64];
+    for (size_t off = 0; off < total; off += 64) {
+        for (size_t i = 0; i < 64; i++) {
+            size_t p = off + i;
+            blk[i] = p < data.size() ? (unsigned char)data[p] : p == data.size() ? 0x80
+                   : p >= total - 8 ? (unsigned char)(bits >> (8 * (total - 1 - p))) : 0;
+        }
+        uint32_t w[80];
+        for (int i = 0; i < 16; i++) w[i] = (uint32_t)blk[4 * i] << 24 | (uint32_t)blk[4 * i + 1] << 16 | (uint32_t)blk[4 * i + 2] << 8 | blk[4 * i + 3];
+        for (int i = 16; i < 80; i++) w[i] = rol(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+        uint32_t a = h[0], b = h[1], c = h[2], d = h[3], e = h[4];
+        for (int i = 0; i < 80; i++) {
+            uint32_t f, k;
+            if (i < 20) { f = (b & c) | (~b & d); k = 0x5A827999; }
+            else if (i < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1; }
+            else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+            else { f = b ^ c ^ d; k = 0xCA62C1D6; }
+            uint32_t t = rol(a, 5) + f + e + k + w[i];
+            e = d; d = c; c = rol(b, 30); b = a; a = t;
+        }
+        h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e;
+    }
+    return (uint64_t)h[0] << 32 | h[1];
 }
 
 str key_hex(uint64_t key) {
@@ -229,8 +250,14 @@ str which(const char* name, const char* extra_dirs) {
 
 str self_path() {
     char buf[4096];
+#ifdef __APPLE__
     uint32_t n = sizeof buf;
     if (_NSGetExecutablePath(buf, &n) != 0) return "cctex";
+#else
+    ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
+    if (n <= 0) return "cctex";
+    buf[n] = 0;
+#endif
     if (buf[0] == '/' && !strstr(buf, "/./") && !strstr(buf, "/../")) return buf;
     char real[4096];
     return realpath(buf, real) ? real : buf;

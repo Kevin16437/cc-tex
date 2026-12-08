@@ -50,10 +50,38 @@ static const char* preamble() { return g_engine == ENGINE_TECTONIC ? PREAMBLE_TE
 
 const char* engine_name(int e) { return e == ENGINE_LATEX ? "latex" : e == ENGINE_TECTONIC ? "tectonic" : "none"; }
 
+str g_latex_missing;  // packages the latex route needs but this TeX installation lacks
+
+// latex + dvipng, only if the TeX installation has the packages the preamble loads (small
+// distributions such as BasicTeX or texlive-latex-base lack newtx/preview; then Tectonic is better).
 str engine_path(int e) {
     if (e == ENGINE_LATEX) {
         str l = which("latex", "/Library/TeX/texbin"), d = which("dvipng", "/Library/TeX/texbin");
-        return l.empty() || d.empty() ? "" : l;
+        if (l.empty() || d.empty()) return "";
+        static const char* need[] = {"amsmath.sty", "mathtools.sty", "newtxmath.sty", "newtxtext.sty", "bm.sty", "preview.sty"};
+        std::vector<str> argv{l.substr(0, l.rfind('/')) + "/kpsewhich"};
+        for (const char* n : need) argv.push_back(n);
+        // kpsewhich takes ~0.1 s, so its answer is cached until the TeX installation changes.
+        struct stat st;
+        str key = l + "|", memo = base_dir() + "/latex-check", old;
+        append_int(key, stat(argv[0].c_str(), &st) == 0 ? (long)(ST_MTIME(st)) : 0L);
+        str lsr = l.substr(0, l.rfind('/'));
+        if (stat((lsr + "/../../texmf-dist/ls-R").c_str(), &st) == 0 || stat((lsr + "/../share/texmf-dist/ls-R").c_str(), &st) == 0) {
+            key += "|";
+            append_int(key, (long)(ST_MTIME(st)));
+        }
+        if (read_file(memo, &old) && old.compare(0, key.size() + 1, key + "\n") == 0) {
+            g_latex_missing = old.substr(key.size() + 1);
+            return g_latex_missing.empty() ? l : "";
+        }
+        str out;
+        g_latex_missing.clear();
+        if (run(argv, "", &out, {}, 20) < 0) return l;  // no kpsewhich: just try
+        for (const char* n : need)
+            if (out.find(str("/") + n) == str::npos) g_latex_missing += (g_latex_missing.empty() ? "" : " ") + str(n, strlen(n) - 4);
+        mkdirs(base_dir());
+        write_file(memo, key + "\n" + g_latex_missing);
+        return g_latex_missing.empty() ? l : "";
     }
     if (e == ENGINE_TECTONIC)
         return which("tectonic", ("/opt/homebrew/bin:/usr/local/bin:" + home() + "/.local/bin").c_str());
